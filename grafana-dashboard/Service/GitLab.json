@@ -1,0 +1,3316 @@
+{
+  "id": null,
+  "uid": "gitlab-unified-fa-ops26",
+  "title": "GitLab | CI, Tags & Runners • FA",
+  "tags": [
+    "GitLab",
+    "FA"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "",
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "OWNER",
+        "label": "Owner",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\"}, project)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\"}, project)",
+        "regex": "/^(.*)\\/[^/]+$/",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "PROJECT",
+        "label": "Project",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\"}, project)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\"}, project)",
+        "regex": "",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "KIND",
+        "label": "Kind",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\"}, kind)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\"}, kind)",
+        "regex": "",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "SOURCE",
+        "label": "Source",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\"}, source)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\"}, source)",
+        "regex": "",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "REF",
+        "label": "Ref",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\"}, ref)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\"}, ref)",
+        "regex": "",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "RUNNER",
+        "label": "Runner endpoint",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "P5F3E870C62180F52"
+        },
+        "query": {
+          "query": "label_values(up{job=\"gitlab-runners\"}, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "definition": "label_values(up{job=\"gitlab-runners\"}, instance)",
+        "regex": "",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "راهنمای خواندن گزارش",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "مبنای CI: آخرین رکورد هر سری در پایان بازه، فقط اگر زمان Pipeline در بازه باشد. تعداد Ref معادل تعداد اجرا یا زمان ساخت Git Tag نیست. نتیجه CI مربوط به MR، نتیجه Merge نیست. فیلترهای CI و Runner مستقل‌اند. نبود داده صفر نیست."
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "01  /  خلاصه CI در بازه انتخابی",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Projects • پروژه‌ها",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "description": "پروژه‌های متمایز دارای رکورد واجد شرایط.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by(project) (((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tag refs • تگ دارای CI",
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "description": "هر جفت پروژه و نام تگ فقط یک بار؛ نه تعداد تگ‌های ساخته‌شده.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Branch refs • شاخه‌ها",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "description": "هر شاخه در هر پروژه یک بار، مستقل از Source.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"branch\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "MR CI • رکورد مرتبط",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "description": "فقط منبع merge_request_event؛ برای دیدن همه، Kind و Source را روی All بگذارید.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",source=\"merge_request_event\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Success • CI",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "description": "آخرین وضعیت هر سری: موفق بدون هشدار؛ Sourceهای متفاوت ممکن است جدا شمرده شوند.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=\"success\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Warnings • CI",
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "description": "آخرین وضعیت هر سری: موفق همراه هشدار؛ Sourceهای متفاوت ممکن است جدا شمرده شوند.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=\"success_with_warnings\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Failed • CI",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "description": "آخرین وضعیت هر سری: ناموفق؛ برای بررسی جدول جزئیات را باز کنید؛ Sourceهای متفاوت ممکن است جدا شمرده شوند.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=\"failed\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "CI success %",
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "description": "موفق با یا بدون هشدار تقسیم بر مجموع موفق و ناموفق. لغو، دستی و در حال اجرا حذف می‌شوند. اگر سری موفق وجود نداشته باشد نتیجه خالی است.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=~\"success|success_with_warnings\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))) / sum(((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=~\"success|success_with_warnings|failed\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{project}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 11,
+      "type": "bargauge",
+      "title": "CI • وضعیت‌ها",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 10
+      },
+      "description": "تعداد سری به تفکیک آخرین وضعیت، شامل manual و canceled.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by(status) (((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+          "legendFormat": "{{status}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "CI • منشأ اجرا",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 10
+      },
+      "description": "تفکیک رکوردهای زمانی از جمله push و web و schedule.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P5F3E870C62180F52"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by(source) (((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))",
+          "legendFormat": "{{source}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "02  /  تگ‌ها و CI مرتبط با Merge Request",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 14,
+          "type": "stat",
+          "title": "Tag refs • prod",
+          "gridPos": {
+            "x": 0,
+            "y": 23,
+            "w": 6,
+            "h": 4
+          },
+          "description": "تگ یکتا در هر پروژه با این پسوند؛ نشانه نام‌گذاری است، نه اثبات استقرار.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\",ref=~\".*-prod\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 15,
+          "type": "stat",
+          "title": "Tag refs • demo",
+          "gridPos": {
+            "x": 6,
+            "y": 23,
+            "w": 6,
+            "h": 4
+          },
+          "description": "تگ یکتا در هر پروژه با این پسوند؛ نشانه نام‌گذاری است، نه اثبات استقرار.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\",ref=~\".*-demo\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 16,
+          "type": "stat",
+          "title": "Tag refs • test",
+          "gridPos": {
+            "x": 12,
+            "y": 23,
+            "w": 6,
+            "h": 4
+          },
+          "description": "تگ یکتا در هر پروژه با این پسوند؛ نشانه نام‌گذاری است، نه اثبات استقرار.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\",ref=~\".*-test\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 17,
+          "type": "stat",
+          "title": "Tag refs • release",
+          "gridPos": {
+            "x": 18,
+            "y": 23,
+            "w": 6,
+            "h": 4
+          },
+          "description": "تگ یکتا در هر پروژه با این پسوند؛ نشانه نام‌گذاری است، نه اثبات استقرار.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count(count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\",ref=~\".*-release\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 18,
+          "type": "bargauge",
+          "title": "Tag CI • نتیجه",
+          "gridPos": {
+            "x": 0,
+            "y": 27,
+            "w": 12,
+            "h": 10
+          },
+          "description": "وضعیت CI برای این نوع رکورد؛ نه وضعیت انتشار یا ادغام.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count by(status) (((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+              "legendFormat": "{{status}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 19,
+          "type": "bargauge",
+          "title": "MR event CI • نتیجه",
+          "gridPos": {
+            "x": 12,
+            "y": 27,
+            "w": 12,
+            "h": 10
+          },
+          "description": "وضعیت CI برای این نوع رکورد؛ نه وضعیت انتشار یا ادغام.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count by(status) (((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",source=\"merge_request_event\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+              "legendFormat": "{{status}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 20,
+          "type": "bargauge",
+          "title": "Top 10 • تگ یکتا در پروژه",
+          "gridPos": {
+            "x": 0,
+            "y": 37,
+            "w": 12,
+            "h": 10
+          },
+          "description": "بیشترین تعداد تگ دارای CI در بازه.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(10,count by(project) (count by(project,ref) ((gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 21,
+          "type": "bargauge",
+          "title": "Top 10 • خطای CI تگ",
+          "gridPos": {
+            "x": 12,
+            "y": 37,
+            "w": 12,
+            "h": 10
+          },
+          "description": "تعداد رکوردهای ناموفق تگ، نه نرخ خرابی.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(10,count by(project) (((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",kind=\"tag\",status=\"failed\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000)))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "row",
+      "title": "03  /  جزئیات و لینک مستقیم GitLab",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 23,
+          "type": "table",
+          "title": "Latest IDs • بزرگ‌ترین شناسه‌ها",
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 24,
+            "h": 10
+          },
+          "description": "حداکثر ۵۰ شناسه بزرگ‌تر با وضعیت فعال. روی Value کلیک کنید. فرض: یک وضعیت فعال برای هر کلید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(50,gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} * on(cluster,instance,job,project,kind,ref,source) group_left(status) ((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "__name__"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open pipeline",
+                        "url": "https://ci.tamin.ir/${__data.fields.project}/-/pipelines/${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 24,
+          "type": "table",
+          "title": "Failed • خطاها",
+          "gridPos": {
+            "x": 0,
+            "y": 58,
+            "w": 24,
+            "h": 10
+          },
+          "description": "حداکثر ۵۰ شناسه بزرگ‌تر با وضعیت فعال. روی Value کلیک کنید. فرض: یک وضعیت فعال برای هر کلید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(50,gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} * on(cluster,instance,job,project,kind,ref,source) group_left(status) ((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",status=\"failed\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "__name__"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open pipeline",
+                        "url": "https://ci.tamin.ir/${__data.fields.project}/-/pipelines/${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 25,
+          "type": "table",
+          "title": "MR event • شناسه CI",
+          "gridPos": {
+            "x": 0,
+            "y": 68,
+            "w": 24,
+            "h": 10
+          },
+          "description": "حداکثر ۵۰ شناسه بزرگ‌تر با وضعیت فعال. روی Value کلیک کنید. فرض: یک وضعیت فعال برای هر کلید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(50,gitlab_ci_pipeline_id{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} * on(cluster,instance,job,project,kind,ref,source) group_left(status) ((gitlab_ci_pipeline_status{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\",source=\"merge_request_event\"} == 1) and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "__name__"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open pipeline",
+                        "url": "https://ci.tamin.ir/${__data.fields.project}/-/pipelines/${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "04  /  زمان Pipeline و صف",
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 27,
+          "type": "stat",
+          "title": "Duration • Mean",
+          "gridPos": {
+            "x": 0,
+            "y": 79,
+            "w": 6,
+            "h": 4
+          },
+          "description": "خلاصه زمان بر حسب ثانیه روی آخرین مقادیر غیرمنفی هر سری، نه تاریخچه همه اجراها.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "avg(((gitlab_ci_pipeline_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 28,
+          "type": "stat",
+          "title": "Duration • P95",
+          "gridPos": {
+            "x": 6,
+            "y": 79,
+            "w": 6,
+            "h": 4
+          },
+          "description": "خلاصه زمان بر حسب ثانیه روی آخرین مقادیر غیرمنفی هر سری، نه تاریخچه همه اجراها.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "quantile(0.95,((gitlab_ci_pipeline_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 29,
+          "type": "stat",
+          "title": "Queue • Mean",
+          "gridPos": {
+            "x": 12,
+            "y": 79,
+            "w": 6,
+            "h": 4
+          },
+          "description": "خلاصه زمان بر حسب ثانیه روی آخرین مقادیر غیرمنفی هر سری، نه تاریخچه همه اجراها.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "avg(((gitlab_ci_pipeline_queued_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 30,
+          "type": "stat",
+          "title": "Queue • P95",
+          "gridPos": {
+            "x": 18,
+            "y": 79,
+            "w": 6,
+            "h": 4
+          },
+          "description": "خلاصه زمان بر حسب ثانیه روی آخرین مقادیر غیرمنفی هر سری، نه تاریخچه همه اجراها.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "quantile(0.95,((gitlab_ci_pipeline_queued_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 31,
+          "type": "table",
+          "title": "طولانی‌ترین اجراها",
+          "gridPos": {
+            "x": 0,
+            "y": 83,
+            "w": 24,
+            "h": 10
+          },
+          "description": "۲۰ مقدار بزرگ‌تر؛ وضعیت و علت تأخیر را در GitLab بررسی کنید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(20,(gitlab_ci_pipeline_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0)",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "__name__"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": 32,
+          "type": "table",
+          "title": "طولانی‌ترین انتظارها",
+          "gridPos": {
+            "x": 0,
+            "y": 93,
+            "w": 24,
+            "h": 10
+          },
+          "description": "۲۰ مقدار بزرگ‌تر؛ وضعیت و علت تأخیر را در GitLab بررسی کنید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "topk(20,(gitlab_ci_pipeline_queued_duration_seconds{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} and on(cluster,instance,job,project,kind,ref,source) ((gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\",project=~\"$OWNER/[^/]+\",project=~\"$PROJECT\",kind=~\"$KIND\",source=~\"$SOURCE\",ref=~\"$REF\"} >= ($__from / 1000)) <= ($__to / 1000))) >= 0)",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "table",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cluster"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "__name__"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "row",
+      "title": "05  /  سلامت جمع‌آوری • مستقل از فیلتر پروژه",
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 34,
+          "type": "stat",
+          "title": "gitlab-pipeline • up %",
+          "gridPos": {
+            "x": 0,
+            "y": 104,
+            "w": 6,
+            "h": 4
+          },
+          "description": "درصد Targetهای حاضر با آخرین Scrape موفق در پایان بازه، نه Uptime تاریخی و نه سلامت کامل سرویس.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * avg(up{job=\"gitlab-pipeline\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 35,
+          "type": "stat",
+          "title": "gitlab-runners • up %",
+          "gridPos": {
+            "x": 6,
+            "y": 104,
+            "w": 6,
+            "h": 4
+          },
+          "description": "درصد Targetهای حاضر با آخرین Scrape موفق در پایان بازه، نه Uptime تاریخی و نه سلامت کامل سرویس.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * avg(up{job=\"gitlab-runners\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 36,
+          "type": "stat",
+          "title": "gitlab-workhorse • up %",
+          "gridPos": {
+            "x": 12,
+            "y": 104,
+            "w": 6,
+            "h": 4
+          },
+          "description": "درصد Targetهای حاضر با آخرین Scrape موفق در پایان بازه، نه Uptime تاریخی و نه سلامت کامل سرویس.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * avg(up{job=\"gitlab-workhorse\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 37,
+          "type": "stat",
+          "title": "فاصله تا جدیدترین CI",
+          "gridPos": {
+            "x": 18,
+            "y": 104,
+            "w": 6,
+            "h": 4
+          },
+          "description": "فاصله تا تازه‌ترین زمان Pipeline در کل مجموعه؛ عدد بزرگ می‌تواند ناشی از تعطیلی یا تأخیر Exporter باشد.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - max(gitlab_ci_pipeline_timestamp{job=\"gitlab-pipeline\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 38,
+          "type": "timeseries",
+          "title": "Scrape • وضعیت هر Target",
+          "gridPos": {
+            "x": 0,
+            "y": 108,
+            "w": 24,
+            "h": 10
+          },
+          "description": "یک یعنی پاسخ موفق به Scrape؛ Target حذف‌شده ممکن است غایب باشد.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "up{job=~\"gitlab-pipeline|gitlab-runners|gitlab-workhorse\"}",
+              "legendFormat": "{{job}} {{instance}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "maxDataPoints": 300
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "row",
+      "title": "06  /  ظرفیت Runner • فقط فیلتر Runner endpoint",
+      "gridPos": {
+        "x": 0,
+        "y": 118,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 40,
+          "type": "stat",
+          "title": "Concurrent",
+          "gridPos": {
+            "x": 0,
+            "y": 119,
+            "w": 6,
+            "h": 4
+          },
+          "description": "سقف تنظیم‌شده مجموع مدیرهای Runner، نه تضمین ظرفیت واقعی میزبان.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(gitlab_runner_concurrent{job=\"gitlab-runners\",instance=~\"$RUNNER\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 41,
+          "type": "stat",
+          "title": "Worker slots",
+          "gridPos": {
+            "x": 6,
+            "y": 119,
+            "w": 6,
+            "h": 4
+          },
+          "description": "تعداد اسلات گزارش‌شده؛ لزوماً آزاد نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(gitlab_runner_worker_slots_number{job=\"gitlab-runners\",instance=~\"$RUNNER\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 42,
+          "type": "stat",
+          "title": "Jobs gauge",
+          "gridPos": {
+            "x": 12,
+            "y": 119,
+            "w": 6,
+            "h": 4
+          },
+          "description": "مجموع مقادیر لحظه‌ای Job در وضعیت‌های گزارش‌شده.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(gitlab_runner_jobs{job=\"gitlab-runners\",instance=~\"$RUNNER\"})",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 43,
+          "type": "stat",
+          "title": "Jobs • افزایش تخمینی",
+          "gridPos": {
+            "x": 18,
+            "y": 119,
+            "w": 6,
+            "h": 4
+          },
+          "description": "افزایش تخمینی شمارنده با اصلاح Reset. حداقل دو نمونه لازم است؛ گرد کردن برای نمایش است.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(increase(gitlab_runner_jobs_total{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range]))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 44,
+          "type": "bargauge",
+          "title": "Jobs • سهم هر مدیر",
+          "gridPos": {
+            "x": 0,
+            "y": 123,
+            "w": 12,
+            "h": 10
+          },
+          "description": "برای کشف عدم توازن، بازه‌های مشابه را مقایسه کنید.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(runner_name,instance) (increase(gitlab_runner_jobs_total{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range]))",
+              "legendFormat": "{{runner_name}} {{instance}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 45,
+          "type": "bargauge",
+          "title": "Resets • بازنشانی شمارنده",
+          "gridPos": {
+            "x": 12,
+            "y": 123,
+            "w": 12,
+            "h": 10
+          },
+          "description": "افت شمارنده ممکن است به علت Restart باشد. تغییر هویت سری لزوماً شناسایی نمی‌شود.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(instance) (resets(gitlab_runner_jobs_total{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range]))",
+              "legendFormat": "{{instance}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 46,
+          "type": "timeseries",
+          "title": "Jobs • وضعیت در طول زمان",
+          "gridPos": {
+            "x": 0,
+            "y": 133,
+            "w": 12,
+            "h": 10
+          },
+          "description": "وضعیت‌های گزارش‌شده برای هر endpoint.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(instance,state) (gitlab_runner_jobs{job=\"gitlab-runners\",instance=~\"$RUNNER\"})",
+              "legendFormat": "{{instance}} {{state}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "maxDataPoints": 300
+        },
+        {
+          "id": 47,
+          "type": "timeseries",
+          "title": "Job rate • در دقیقه",
+          "gridPos": {
+            "x": 12,
+            "y": 133,
+            "w": 12,
+            "h": 10
+          },
+          "description": "نرخ متحرک اجرای Job؛ با مجموع بازه فرق دارد.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "60 * sum by(instance) (rate(gitlab_runner_jobs_total{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__rate_interval]))",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "maxDataPoints": 300
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "type": "row",
+      "title": "07  /  زمان Job و صف Runner",
+      "gridPos": {
+        "x": 0,
+        "y": 143,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 49,
+          "type": "stat",
+          "title": "Job • P50",
+          "gridPos": {
+            "x": 0,
+            "y": 144,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.5,sum by(le) (increase(gitlab_runner_job_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 50,
+          "type": "stat",
+          "title": "Job • P90",
+          "gridPos": {
+            "x": 6,
+            "y": 144,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.9,sum by(le) (increase(gitlab_runner_job_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 51,
+          "type": "stat",
+          "title": "Job • P95",
+          "gridPos": {
+            "x": 12,
+            "y": 144,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95,sum by(le) (increase(gitlab_runner_job_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 52,
+          "type": "stat",
+          "title": "Job • P99",
+          "gridPos": {
+            "x": 18,
+            "y": 144,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.99,sum by(le) (increase(gitlab_runner_job_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 53,
+          "type": "timeseries",
+          "title": "Job • P95 trend",
+          "gridPos": {
+            "x": 0,
+            "y": 148,
+            "w": 24,
+            "h": 10
+          },
+          "description": "صدک ۹۵ متحرک هر مدیر؛ افزایش صف همراه با اشغال بالا می‌تواند نشانه کمبود ظرفیت باشد.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95,sum by(le,instance) (rate(gitlab_runner_job_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__rate_interval])))",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "maxDataPoints": 300
+        },
+        {
+          "id": 54,
+          "type": "stat",
+          "title": "Queue • P50",
+          "gridPos": {
+            "x": 0,
+            "y": 158,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.5,sum by(le) (increase(gitlab_runner_job_queue_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 55,
+          "type": "stat",
+          "title": "Queue • P90",
+          "gridPos": {
+            "x": 6,
+            "y": 158,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.9,sum by(le) (increase(gitlab_runner_job_queue_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 56,
+          "type": "stat",
+          "title": "Queue • P95",
+          "gridPos": {
+            "x": 12,
+            "y": 158,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95,sum by(le) (increase(gitlab_runner_job_queue_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 57,
+          "type": "stat",
+          "title": "Queue • P99",
+          "gridPos": {
+            "x": 18,
+            "y": 158,
+            "w": 6,
+            "h": 4
+          },
+          "description": "برآورد صدک از سطل‌های تجمیع‌شده کل بازه؛ بدون مشاهده کافی قابل تفسیر نیست.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.99,sum by(le) (increase(gitlab_runner_job_queue_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__range])))",
+              "legendFormat": "{{project}}",
+              "instant": true,
+              "range": false,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—",
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 58,
+          "type": "timeseries",
+          "title": "Queue • P95 trend",
+          "gridPos": {
+            "x": 0,
+            "y": 162,
+            "w": 24,
+            "h": 10
+          },
+          "description": "صدک ۹۵ متحرک هر مدیر؛ افزایش صف همراه با اشغال بالا می‌تواند نشانه کمبود ظرفیت باشد.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "P5F3E870C62180F52"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95,sum by(le,instance) (rate(gitlab_runner_job_queue_duration_seconds_bucket{job=\"gitlab-runners\",instance=~\"$RUNNER\"}[$__rate_interval])))",
+              "legendFormat": "{{instance}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "P5F3E870C62180F52"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "noValue": "—"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "maxDataPoints": 300
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "GitLab",
+      "url": "https://ci.tamin.ir",
+      "targetBlank": true
+    }
+  ]
+}
