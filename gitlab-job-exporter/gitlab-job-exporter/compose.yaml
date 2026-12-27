@@ -1,0 +1,26 @@
+services:
+  gitlab-job-details:
+    image: python:3.13-slim
+    user: "${LOCAL_UID:-65534}:${LOCAL_GID:-65534}"
+    command: ["python", "-Bu", "/exporter.py"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PROM_URL: "${PROM_URL:?Set PROM_URL in .env}"
+      GITLAB_URL: "${GITLAB_URL:?Set GITLAB_URL in .env}"
+      LOOKBACK_SECONDS: "${LOOKBACK_SECONDS:-86400}"
+      BIND: "0.0.0.0"
+      # SSL_CERT_FILE: /internal-ca.pem
+    volumes:
+      - ./exporter.py:/exporter.py:ro
+      - ./gitlab_token:/run/secrets/gitlab_token:ro
+      # - ./internal-ca.pem:/internal-ca.pem:ro
+    ports:
+      - "${LISTEN_IP:-127.0.0.1}:9785:9785"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9785/metrics', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
