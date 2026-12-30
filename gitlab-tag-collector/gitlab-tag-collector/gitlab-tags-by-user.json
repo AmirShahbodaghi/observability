@@ -1,0 +1,910 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "description": "Select the Prometheus data source scraping the GitLab tag event collector.",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.4.0"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "text",
+      "name": "Text",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "description": "Find Git tag creations by GitLab push actor across namespaces and repositories. Requires the companion GitLab tag collector or equivalent Prometheus metrics.",
+  "editable": true,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Tags created",
+      "description": "One per tag creation. Recreating a deleted tag counts again.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "count((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0)))) or (0 * max(gitlab_tag_collector_status < 2))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Projects",
+      "description": "Distinct full project paths in this selection.",
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "count(count by (project) ((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0))))) or (0 * max(gitlab_tag_collector_status < 2))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Namespaces",
+      "description": "Distinct namespace paths, including nested subgroups.",
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "count(count by (namespace) ((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0))))) or (0 * max(gitlab_tag_collector_status < 2))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Latest creation",
+      "description": "Most recent matching GitLab creation event.",
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "unit": "dateTimeFromNow",
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "max((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0)))) * 1000",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Collector",
+      "description": "Ready = scan complete. Partial = some projects were skipped; see collector logs. Scanning = initial sync. Offline = no collector status in Prometheus. Status does not measure event retention or permissions.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "noValue": "Offline",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "Ready",
+                  "color": "green"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "Partial",
+                  "color": "orange"
+                },
+                "2": {
+                  "index": 2,
+                  "text": "Scanning",
+                  "color": "blue"
+                },
+                "3": {
+                  "index": 3,
+                  "text": "Failed",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "max(gitlab_tag_collector_status)",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Tag creation history",
+      "description": "Newest first. Click a tag to open it in GitLab. User is the account that first pushed this tag reference in this event, not the commit author. Deleted tags remain in history and their links may no longer work. Timestamps use your dashboard time zone.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 14
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false,
+            "minWidth": 100
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Created"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "custom.width",
+                "value": 202
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tag"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open tag in GitLab",
+                    "url": "${__data.fields[\"tag_url\"]}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 165
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Namespace"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 155
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target SHA"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 148
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tag_url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Created",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        },
+        "enablePagination": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "sort_desc((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0))) * 1000)",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "event_id": true,
+              "project": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "Value": 0,
+              "tag": 1,
+              "username": 2,
+              "namespace": 3,
+              "repo": 4,
+              "sha": 5,
+              "tag_url": 6
+            },
+            "renameByName": {
+              "Value": "Created",
+              "tag": "Tag",
+              "username": "User",
+              "namespace": "Namespace",
+              "repo": "Project",
+              "sha": "Target SHA"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Top projects by tags created",
+      "description": "Up to eight projects with the most creation events for the current filters.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 14,
+        "minVizWidth": 8,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "sort_desc(topk(8, count by (project) ((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0))))))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": "{{project}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Top namespaces by tags created",
+      "description": "Up to eight namespaces with the most creation events for the current filters.",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0,
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 14,
+        "minVizWidth": 8,
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "sort_desc(topk(8, count by (namespace) ((max by (username, namespace, project, repo, tag, sha, event_id, tag_url) (gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\",tag=~\"$tag\"}) >= ((time() - $days * 86400) * ($days > bool 0))))))",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "legendFormat": "{{namespace}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "text",
+      "title": "How to read this dashboard",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Choose a User** to see their tag creations across all visible projects. Narrow by namespace, project, tag or creation date. Click a tag to open it in GitLab.\n\n**Coverage:** The user is the account that pushed the new tag. History includes later-deleted tags. GitLab can omit old events and individual names in bulk pushes. If the collector is offline, check the `gitlab_tag_collector_status` metric and the Prometheus scrape target."
+      }
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "GitLab",
+    "Git tags",
+    "Prometheus"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "user",
+        "label": "User",
+        "description": "GitLab account that pushed the new tag, not necessarily the commit author.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(gitlab_tag_creation_timestamp_seconds, username)",
+        "query": {
+          "query": "label_values(gitlab_tag_creation_timestamp_seconds, username)",
+          "refId": "StandardVariableQuery"
+        },
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "refresh": 1,
+        "regex": "",
+        "sort": 5,
+        "skipUrlSync": false
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "description": "Full group, subgroup or personal namespace.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\"}, namespace)",
+        "query": {
+          "query": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\"}, namespace)",
+          "refId": "StandardVariableQuery"
+        },
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "refresh": 1,
+        "regex": "",
+        "sort": 5,
+        "skipUrlSync": false
+      },
+      {
+        "name": "project",
+        "label": "Project",
+        "description": "Complete project path so identically named repositories stay distinct.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\"}, project)",
+        "query": {
+          "query": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\"}, project)",
+          "refId": "StandardVariableQuery"
+        },
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "refresh": 1,
+        "regex": "",
+        "sort": 5,
+        "skipUrlSync": false
+      },
+      {
+        "name": "tag",
+        "label": "Tag",
+        "description": "Exact Git tag name. Select All to include every tag.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\"}, tag)",
+        "query": {
+          "query": "label_values(gitlab_tag_creation_timestamp_seconds{username=~\"$user\",namespace=~\"$namespace\",project=~\"$project\"}, tag)",
+          "refId": "StandardVariableQuery"
+        },
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "refresh": 1,
+        "regex": "",
+        "sort": 5,
+        "skipUrlSync": false
+      },
+      {
+        "name": "days",
+        "label": "Created",
+        "type": "custom",
+        "description": "Filter by GitLab event time, not the Prometheus scrape time.",
+        "query": "All recorded : 0, Last 24 hours : 1, Last 7 days : 7, Last 30 days : 30, Last 90 days : 90, Last year : 365",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "text": "All recorded",
+            "value": "0",
+            "selected": true
+          },
+          {
+            "text": "Last 24 hours",
+            "value": "1",
+            "selected": false
+          },
+          {
+            "text": "Last 7 days",
+            "value": "7",
+            "selected": false
+          },
+          {
+            "text": "Last 30 days",
+            "value": "30",
+            "selected": false
+          },
+          {
+            "text": "Last 90 days",
+            "value": "90",
+            "selected": false
+          },
+          {
+            "text": "Last year",
+            "value": "365",
+            "selected": false
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "All recorded",
+          "value": "0"
+        }
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "browser",
+  "title": "GitLab • Tags by user",
+  "uid": "gitlab-tags-by-user",
+  "version": 1,
+  "weekStart": ""
+}

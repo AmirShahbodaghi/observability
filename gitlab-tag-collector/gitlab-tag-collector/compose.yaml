@@ -1,0 +1,27 @@
+services:
+  tag-collector:
+    image: python:3.13-slim
+    restart: unless-stopped
+    user: "${RUN_UID:?Run configure.sh}:${RUN_GID:?Run configure.sh}"
+    command: ["python", "-Bu", "/app/gitlab_tag_collector.py"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GITLAB_URL: "${GITLAB_URL:?Run configure.sh}"
+      GITLAB_TOKEN_FILE: /run/secrets/gitlab_token
+      STATE_FILE: /data/gitlab-tags.sqlite
+      LISTEN_ADDRESS: 0.0.0.0
+      PORT: "9427"
+      POLL_SECONDS: "900"
+    volumes:
+      - ./gitlab_tag_collector.py:/app/gitlab_tag_collector.py:ro,Z
+      - ./gitlab_token:/run/secrets/gitlab_token:ro,Z
+      - ./data:/data:Z
+    ports:
+      - "${BIND_IP:?Run configure.sh}:9427:9427"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9427/metrics',timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
